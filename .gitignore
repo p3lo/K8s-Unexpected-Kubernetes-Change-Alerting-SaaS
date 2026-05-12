@@ -1,0 +1,13 @@
+node_modules/
+.next/
+dist/
+build/
+.env
+.env.local
+.DS_Store
+.playwright-mcp
+.sisyphus
+
+# Go
+agent/agent
+agent/dist

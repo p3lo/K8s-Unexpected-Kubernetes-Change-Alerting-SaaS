@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "k8s-drift-agent.fullname" . }}
+  labels:
+    {{- include "k8s-drift-agent.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "k8s-drift-agent.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "k8s-drift-agent.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "k8s-drift-agent.serviceAccountName" . }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: DRIFT_CLUSTER_ID
+              value: {{ required "clusterId is required" .Values.clusterId | quote }}
+            - name: DRIFT_WEBHOOK_URL
+              value: {{ required "api.webhookUrl is required" .Values.api.webhookUrl | quote }}
+            - name: DRIFT_WEBHOOK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "k8s-drift-agent.fullname" . }}-apikey
+                  key: apiKey
+            - name: DRIFT_IN_CLUSTER
+              value: "true"
+            - name: DRIFT_WATCH_RESOURCES
+              value: {{ join "," .Values.watchedResources | quote }}
+            - name: DRIFT_NAMESPACE_DENYLIST
+              value: {{ join "," .Values.namespaceDenylist | quote }}
+            - name: DRIFT_DEBOUNCE_WINDOW
+              value: {{ .Values.config.debounceWindow | quote }}
+            - name: DRIFT_WORKER_POOL_SIZE
+              value: {{ .Values.config.workerPoolSize | quote }}
+            - name: DRIFT_LOG_LEVEL
+              value: {{ .Values.config.logLevel | quote }}
+            - name: DRIFT_LOG_FORMAT
+              value: {{ .Values.config.logFormat | quote }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

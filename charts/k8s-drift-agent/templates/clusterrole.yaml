@@ -1,0 +1,64 @@
+{{- if .Values.clusterRole.create -}}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "k8s-drift-agent.fullname" . }}
+  labels:
+    {{- include "k8s-drift-agent.labels" . | nindent 4 }}
+rules:
+  {{- if has "configmaps" .Values.watchedResources }}
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "secrets" .Values.watchedResources }}
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "services" .Values.watchedResources }}
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "deployments" .Values.watchedResources }}
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "statefulsets" .Values.watchedResources }}
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "daemonsets" .Values.watchedResources }}
+  - apiGroups: ["apps"]
+    resources: ["daemonsets"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "ingresses" .Values.watchedResources }}
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "roles" .Values.watchedResources }}
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "rolebindings" .Values.watchedResources }}
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["rolebindings"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "clusterroles" .Values.watchedResources }}
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if has "clusterrolebindings" .Values.watchedResources }}
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterrolebindings"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+{{- end }}

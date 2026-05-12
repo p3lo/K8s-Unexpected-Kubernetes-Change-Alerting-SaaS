@@ -1,0 +1,50 @@
+replicaCount: 1
+
+image:
+  repository: k8s-drift-alert/agent
+  pullPolicy: IfNotPresent
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+clusterRole:
+  create: true
+
+clusterId: ""
+
+api:
+  webhookUrl: ""
+  apiKey: ""
+
+watchedResources:
+  - deployments
+  - statefulsets
+  - configmaps
+  - ingresses
+
+namespaceDenylist:
+  - kube-system
+  - kube-public
+  - kube-node-lease
+  - cert-manager
+  - external-dns
+  - ingress-nginx
+
+config:
+  debounceWindow: "5s"
+  workerPoolSize: "4"
+  logLevel: "info"
+  logFormat: "json"
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi

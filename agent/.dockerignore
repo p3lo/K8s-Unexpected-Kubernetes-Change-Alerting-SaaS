@@ -1,0 +1,5 @@
+drift-agent
+*.exe
+*.test
+*.out
+vendor/

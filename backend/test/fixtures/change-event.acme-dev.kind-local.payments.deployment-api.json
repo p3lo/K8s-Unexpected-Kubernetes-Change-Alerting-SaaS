@@ -1,0 +1,40 @@
+{
+  "workspaceId": "acme-dev",
+  "clusterId": "kind-local",
+  "eventId": "evt_acme-dev_kind-local_payments_deployment_api_2026-04-26T12:00:00Z",
+  "fingerprint": "fp_acme-dev_kind-local_payments_deployment_api",
+  "namespace": "payments",
+  "kind": "Deployment",
+  "name": "api",
+  "timestamp": "2026-04-26T12:00:00Z",
+  "changedPaths": [
+    "/spec/replicas",
+    "/spec/template/spec/containers/0/image",
+    "/spec/template/spec/containers/0/env/0/value"
+  ],
+  "repeatCount": 1,
+  "sourceVersion": "42",
+  "redactionFlags": [
+    "/spec/template/spec/containers/0/env/0/value"
+  ],
+  "diff": {
+    "hasChanges": true,
+    "jsonPatch": [
+      {
+        "op": "replace",
+        "path": "/spec/replicas",
+        "value": 3
+      },
+      {
+        "op": "replace",
+        "path": "/spec/template/spec/containers/0/image",
+        "value": "ghcr.io/acme/api:v2.1.0"
+      },
+      {
+        "op": "replace",
+        "path": "/spec/template/spec/containers/0/env/0/value",
+        "value": "[REDACTED]"
+      }
+    ]
+  }
+}
